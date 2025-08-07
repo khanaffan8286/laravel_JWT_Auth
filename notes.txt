@@ -1,0 +1,46 @@
+Guidence=>  https://jwt-auth.readthedocs.io/en/develop/quick-start/
+
+1. JWT authentication is a method where a server issues a digitally signed token—called a JSON Web Token (JWT)—to a user after successful login, and the user includes this token in future requests to prove their identity and access protected resources.
+
+2. Work flow-> 
+User logs in and provides credentials.
+The server verifies the credentials and creates a JWT.
+The server sends the JWT to the client.
+The client (usually a browser or mobile app) stores the token and sends it with every request to protected APIs, typically in the Authorization: Bearer <token> header.
+The server validates the token signature and uses its claims to identify and authorize the user.
+
+3. How to create => first intall the laravel project => Then install the require composer and api (
+    php artisan install:api 
+    composer require tymon/jwt-auth
+    php artisan vendor:publish --provider="Tymon\JWTAuth\Providers\LaravelServiceProvider"
+) 
+
+4. Genrate the secret key for the jwt token( php artisan jwt:secret )
+
+5. now we need to add auth guard for this  config/auth.php
+        'api' => [
+            'driver' => 'jwt',
+            'provider' => 'users',
+        ],
+
+6. Now give the routes and create controller for that  
+Route::group([
+
+    'middleware' => 'api',
+    'prefix' => 'auth'
+
+], function ($router) {
+
+    Route::post('login', 'AuthController@login');
+    Route::post('logout', 'AuthController@logout');
+    Route::post('refresh', 'AuthController@refresh');
+    Route::post('me', 'AuthController@me');
+
+});
+
+php artisan make:controller AuthController
+
+7. Some changes in app model you can see in the documentation added some jwt function.
+
+8. You need to add user through register create a register route in the api routes and the user and genrate the token.
+
